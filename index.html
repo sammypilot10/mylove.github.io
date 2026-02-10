@@ -5,34 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project: DECODE_HEART</title>
     <style>
-        /* THE VISUAL THEME: MODERN DARK HACKER */
+        /* --- CSS STYLES --- */
         body {
             background-color: #0d0d0d;
-            color: #00ff41; /* Classic Hacker Green */
+            color: #00ff41; /* Hacker Green */
             font-family: 'Consolas', 'Courier New', monospace;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh; /* Allows growing */
             margin: 0;
-            overflow: hidden;
-            text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+            padding: 20px 10px; /* Padding for mobile edges */
+            box-sizing: border-box;
+            overflow-y: auto; /* ENABLE SCROLLING */
         }
 
-        /* THE TERMINAL CONTAINER */
+        /* The Main Terminal Box */
         #terminal {
-            width: 90%;
+            width: 100%;
             max-width: 600px;
-            background: rgba(20, 20, 20, 0.9);
+            background: rgba(20, 20, 20, 0.95);
             border: 1px solid #333;
             border-radius: 8px;
             padding: 20px;
             box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
             text-align: left;
-            min-height: 300px;
+            position: relative; /* Important for button dodging */
+            margin-bottom: 20px;
         }
 
+        /* Blinking Cursor */
         .cursor {
             display: inline-block;
             width: 10px;
@@ -41,78 +44,98 @@
             animation: blink 1s infinite;
         }
 
-        /* TEXT STYLES */
-        h1 { font-size: 24px; text-align: center; border-bottom: 1px solid #333; padding-bottom: 10px; }
-        p { margin: 5px 0; font-size: 16px; line-height: 1.5; }
-        .highlight { color: #ff00ff; font-weight: bold; text-shadow: 0 0 5px #ff00ff; } /* Pink for romance */
-        .error { color: red; }
+        /* Typography */
+        h1 { 
+            font-size: 18px; 
+            text-align: center; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        p { margin: 8px 0; font-size: 14px; line-height: 1.5; }
+        
+        .highlight { 
+            color: #ff00ff; 
+            font-weight: bold; 
+            text-shadow: 0 0 5px #ff00ff; 
+        }
 
-        /* THE INTERACTIVE AREA */
+        /* Interaction Zone (Questions & Buttons) */
         #interaction-zone {
             margin-top: 30px;
             text-align: center;
             display: none; /* Hidden until automation finishes */
+            padding-bottom: 20px;
         }
 
-        /* BUTTONS */
-        .btn {
-            padding: 15px 30px;
-            font-size: 18px;
-            margin: 10px;
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            position: relative;
+            height: 60px; /* Space for buttons */
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
             border: none;
             border-radius: 5px;
             cursor: pointer;
             font-family: inherit;
-            transition: 0.3s;
+            transition: 0.2s;
+            font-weight: bold;
         }
+
         #yesBtn {
             background-color: #00ff41;
             color: black;
-            font-weight: bold;
-            box-shadow: 0 0 15px #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+            z-index: 10;
         }
-        #yesBtn:hover { transform: scale(1.1); }
         
         #noBtn {
-            background-color: #333;
+            background-color: #ff3333;
             color: white;
-            position: relative; /* Needed for the dodging effect */
+            transition: 0.1s; /* Fast movement */
         }
 
-        /* THE RING ANIMATION (CSS DRAWING) */
+        /* The Diamond Ring Animation */
         #ring-display {
             display: none;
-            margin-top: 20px;
+            margin-top: 30px;
+            text-align: center;
             animation: popIn 1s ease-out;
         }
 
         .ring-band {
-            width: 80px;
-            height: 80px;
+            width: 70px;
+            height: 70px;
             border: 6px solid #ffd700; /* Gold */
             border-radius: 50%;
             margin: 0 auto;
-            position: relative;
             box-shadow: 0 0 15px #ffd700;
         }
 
         .diamond {
             width: 0;
             height: 0;
-            border: 25px solid transparent;
-            border-bottom-color: #00ffff; /* Diamond Blue */
+            border: 20px solid transparent;
+            border-bottom-color: #00ffff; /* Cyan Diamond */
             position: relative;
-            top: -35px;
+            top: -28px;
             margin: 0 auto;
         }
         .diamond:after {
             content: '';
             position: absolute;
-            left: -25px;
-            top: 25px;
+            left: -20px;
+            top: 20px;
             width: 0;
             height: 0;
-            border: 25px solid transparent;
+            border: 20px solid transparent;
             border-top-color: #00ffff;
         }
         
@@ -129,10 +152,9 @@
             animation: twinkle 1s infinite alternate;
         }
 
-        /* ANIMATIONS */
         @keyframes blink { 50% { opacity: 0; } }
         @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
-        @keyframes twinkle { from { opacity: 0.5; transform: translateX(-50%) scale(0.8); } to { opacity: 1; transform: translateX(-50%) scale(1.2); } }
+        @keyframes twinkle { from { opacity: 0.5; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
 
     </style>
 </head>
@@ -140,22 +162,25 @@
 
     <div id="terminal">
         <h1>> SYSTEM_ACCESS: SANDRA ❤️</h1>
+        
         <div id="logs"></div>
         <span class="cursor"></span>
 
         <div id="interaction-zone">
             <h2 class="highlight">⚠️ CRITICAL QUESTION DETECTED ⚠️</h2>
-            <p>Will you marry me? 💍<br>(Just kidding... unless? 😂)</p>
+            
+            <p>Will you marry me? 💍<br><span style="font-size:12px; opacity: 0.7;">(Just kidding... unless? 😂)</span></p>
             <br>
             <p>Okay, serious question though:</p>
-            <h3>Will you be my Valentine? 🌹</h3>
+            <h3 style="margin-top:5px; font-size: 22px;">Will you be my Valentine? 🌹</h3>
             
-            <button id="yesBtn" onclick="sheSaidYes()">YES, I'll be your Val</button>
-            <button id="noBtn" onmouseover="dodgeNo()" onclick="dodgeNo()">NO</button>
+            <div class="btn-container">
+                <button id="yesBtn" onclick="sheSaidYes()">YES!</button>
+                <button id="noBtn" onmouseover="dodgeNo()" onclick="dodgeNo()">NO</button>
+            </div>
         </div>
 
         <div id="ring-display">
-            <br><br>
             <div class="diamond"><div class="sparkle"></div></div>
             <div class="ring-band"></div>
             <br>
@@ -166,7 +191,8 @@
     </div>
 
     <script>
-        // --- CONFIGURATION: THE "LOGS" ABOUT HER ---
+        // --- JAVASCRIPT LOGIC ---
+        
         const logs = [
             "Initializing connection to LASU Network...",
             "Searching memory banks...",
@@ -183,68 +209,66 @@
         ];
 
         let i = 0;
-        const speed = 50; // Typing speed in ms (lower is faster)
         const logContainer = document.getElementById("logs");
         const interactionZone = document.getElementById("interaction-zone");
         const cursor = document.querySelector(".cursor");
 
-        // 1. THE TYPEWRITER AUTOMATION
+        // 1. Typewriter Effect
         function typeWriter() {
             if (i < logs.length) {
                 const p = document.createElement("p");
                 p.textContent = "> " + logs[i];
                 logContainer.appendChild(p);
                 
-                // Add a small delay between lines to make it look like "processing"
+                // Auto-scroll to bottom as logs add up
+                const terminal = document.getElementById("terminal");
+                
                 setTimeout(() => {
                     i++;
                     typeWriter();
-                }, 800); 
+                }, 800); // Speed of typing
             } else {
-                // Automation finished, show the question
                 cursor.style.display = "none";
                 setTimeout(() => {
                     interactionZone.style.display = "block";
+                    // Scroll to bottom so she sees the buttons
+                    interactionZone.scrollIntoView({ behavior: "smooth" });
                 }, 500);
             }
         }
 
-        // Start the script when page loads
+        // Start Script
         window.onload = typeWriter;
 
-        // 2. THE UNCLICKABLE "NO" BUTTON (THE RIZZ)
+        // 2. The "No" Button Dodge
         function dodgeNo() {
             const noBtn = document.getElementById("noBtn");
             const terminal = document.getElementById("terminal");
             
-            // Calculate random position within the terminal box
-            const maxX = terminal.clientWidth - noBtn.clientWidth - 20;
-            const maxY = terminal.clientHeight - noBtn.clientHeight - 20;
+            // Get terminal dimensions
+            const maxWidth = terminal.clientWidth - noBtn.offsetWidth - 20;
+            const maxHeight = terminal.clientHeight - noBtn.offsetHeight - 20;
             
-            const randomX = Math.floor(Math.random() * maxX);
-            const randomY = Math.floor(Math.random() * maxY);
+            const randomX = Math.floor(Math.random() * maxWidth);
+            const randomY = Math.floor(Math.random() * maxHeight);
 
-            // Make it absolute so it can move
             noBtn.style.position = "absolute";
             noBtn.style.left = randomX + "px";
             noBtn.style.top = randomY + "px";
             
-            // Change text to annoy her slightly (playfully)
-            const taunts = ["NOPE", "TRY AGAIN", "CAN'T CLICK", "ERROR 404"];
+            // Funny texts
+            const taunts = ["NOPE", "TRY AGAIN", "ERROR 404", "CAN'T CLICK"];
             noBtn.innerText = taunts[Math.floor(Math.random() * taunts.length)];
         }
 
-        // 3. THE "YES" ACTION & RING REVEAL
+        // 3. She Said Yes
         function sheSaidYes() {
-            // Hide the question
             interactionZone.style.display = "none";
             document.querySelector("h1").innerText = "> STATUS: SHE SAID YES! ✅";
             
-            // Show the ring
             const ringDisplay = document.getElementById("ring-display");
             ringDisplay.style.display = "block";
-            
-            // Optional: Launch some confetti logic here if you wanted
+            ringDisplay.scrollIntoView({ behavior: "smooth" });
         }
     </script>
 </body>
